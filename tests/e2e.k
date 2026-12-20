@@ -13,5 +13,6 @@ fn main() { let packed = "\xed\xca\xed\x15\x42\x00\x00\x00\xc0\x89\x7a\x4f\x3e\x
     assert(archive_deflate::decode_stream("\x03\0x", 100, other) == 3);
     assert(archive_deflate::decode_stream("\0\x03\0\xfc\xffabc\x03\0", 3, other) == 0 && other[..] == "keepabc");
     assert(archive_deflate::decode_stream("\xcb\x48\xcd\xc9\xc9\x07\0", 5, other) == 0 && other[..] == "keepabchello");
+    assert(archive_deflate::decode_stream("\x0d\xc0\x81\x08\x00\x00\x00\x00\x20\x7f\xeb\x7f", 100, other) == 1);
     print("E2E OK");
 }

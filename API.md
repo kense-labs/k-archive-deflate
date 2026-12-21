@@ -13,3 +13,8 @@ deflate_diagnostic(error) -> Diagnostic
 | 成功 | 返回数据块与元信息，可按[验收用例](ACCEPTANCE.md)复核 |
 | 失败 | 保留错误分类和出错上下文。损坏数据或超过额度时停止 |
 | 生命周期 | 调用方持有输入。跨调用保存的数据须显式复制或转移所有权 |
+
+## 编码接口
+
+- `encode_stored(data, limit, out) -> i64`：将输入编码为 RFC 1951 无压缩存储块序列，超出 `limit` 时返回 2。
+- `encode_fixed(data, limit, out) -> i64`：将输入编码为固定 Huffman DEFLATE 流，超出 `limit` 时返回 2。

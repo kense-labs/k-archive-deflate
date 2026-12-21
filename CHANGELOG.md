@@ -2,6 +2,15 @@
 
 All notable changes to `k-archive-deflate` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.3.0] - 2026-12-22
+
+### Added
+- Added `encode_stored` and `encode_fixed` for round-trip RFC 1951 DEFLATE encoding.
+- Added E2E and verification model coverage for the new encoders.
+
+### Changed
+- Replaced `split()` in `decode_named` with a single-pass zero-allocation path validator.
+
 ## [0.2.2] - 2026-12-21
 
 ### Performance & Verification

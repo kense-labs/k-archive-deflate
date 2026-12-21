@@ -123,7 +123,76 @@ inline fn decode_stream(s: const u8[:], limit: i64, out: u8[>..]&) -> i64 {
     return decode_window(s, 32768, limit, out);
 }
 fn decode_named(name: const u8[:], s: const u8[:], limit: i64, out: u8[>..]&) -> i64 {
-    if contains(name, 0) || contains(name, 92) || contains(name, 58) { return 1; }
-    for part in split(name, 47) { if part.len == 0 || part == "." || part == ".." { return 1; } }
+    let n = name.len;
+    if n == 0 || name[0] == '/' || name[n - 1] == '/' { return 1; }
+    var slen = 0; var dots = 0;
+    for i in n {
+        let c = name[i];
+        if c == 0 || c == 92 || c == 58 { return 1; }
+        if c == '/' {
+            if slen == 0 || (dots == slen && slen <= 2) { return 1; }
+            slen = 0; dots = 0;
+        } else {
+            slen += 1; if c == '.' { dots += 1; }
+        }
+    }
+    if dots == slen && slen <= 2 { return 1; }
     return decode_stream(s, limit, out);
+}
+
+fn encode_stored(data: const u8[:], limit: i64, out: u8[>..]&) -> i64 {
+    if limit < 0 { return 2; }
+    var tmp: u8[>..] = [];
+    let n = data.len;
+    if n == 0 {
+        if 5 > limit { return 2; }
+        tmp.push(1); tmp.push(0); tmp.push(0); tmp.push(255); tmp.push(255);
+    } else {
+        var pos = 0;
+        while pos < n {
+            var chunk = n - pos;
+            if chunk > 65535 { chunk = 65535; }
+            if tmp.len + 5 + chunk > limit { return 2; }
+            let last: u8 = if pos + chunk >= n { 1 } else { 0 };
+            let nlen = 65535 - chunk;
+            tmp.push(last);
+            tmp.push((chunk & 255) as u8); tmp.push(((chunk >> 8) & 255) as u8);
+            tmp.push((nlen & 255) as u8); tmp.push(((nlen >> 8) & 255) as u8);
+            tmp.append(data[pos..pos + chunk]);
+            pos += chunk;
+        }
+    }
+    out.append(tmp);
+    return 0;
+}
+
+struct BitWriter { bits: i64 = 0, n: i64 = 0 }
+inline fn bw_emit(dst: u8[>..]&, w: BitWriter&, value: i64, width: i64) {
+    w.bits |= value << w.n; w.n += width;
+    while w.n >= 8 { dst.push((w.bits & 255) as u8); w.bits >>= 8; w.n -= 8; }
+}
+inline fn bw_rev(code: i64, width: i64) -> i64 {
+    var r = 0; for i in width { r = (r << 1) | ((code >> i) & 1); } return r;
+}
+inline fn bw_sym(dst: u8[>..]&, w: BitWriter&, v: i64) {
+    if v < 144 { bw_emit(dst, w, bw_rev(v + 48, 8), 8); }
+    else if v < 256 { bw_emit(dst, w, bw_rev(v + 256, 9), 9); }
+    else if v < 280 { bw_emit(dst, w, bw_rev(v - 256, 7), 7); }
+    else { bw_emit(dst, w, bw_rev(v - 88, 8), 8); }
+}
+
+fn encode_fixed(data: const u8[:], limit: i64, out: u8[>..]&) -> i64 {
+    if limit < 0 { return 2; }
+    var tmp: u8[>..] = [];
+    var w = BitWriter { .. };
+    bw_emit(tmp, w, 3, 3);
+    for i in data.len {
+        if tmp.len > limit { return 2; }
+        bw_sym(tmp, w, data[i] as i64);
+    }
+    bw_sym(tmp, w, 256);
+    if w.n > 0 { bw_emit(tmp, w, 0, 8 - w.n); }
+    if tmp.len > limit { return 2; }
+    out.append(tmp);
+    return 0;
 }

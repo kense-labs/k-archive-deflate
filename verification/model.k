@@ -31,4 +31,11 @@ fn main() {
             law(k, want, rc == 0, ok); k += 1;
         } }
     }
+    var es = str(""); var ds = str("");
+    let es_rc = archive_deflate::encode_stored("hello deflate", 64, es);
+    let ds_rc = archive_deflate::decode_stream(es, 64, ds);
+    var ef = str(""); var df = str("");
+    let ef_rc = archive_deflate::encode_fixed("hello deflate", 64, ef);
+    let df_rc = archive_deflate::decode_stream(ef, 64, df);
+    law(k, true, es_rc == 0 && ds_rc == 0 && ef_rc == 0 && df_rc == 0, ds[..] == "hello deflate" && df[..] == "hello deflate");
 }

@@ -8,7 +8,7 @@ English | [简体中文](README.zh-CN.md)
 
 ## Overview
 
-纯 K 解码原始 DEFLATE 单流，支持存储、固定、动态 Huffman 块，输入和输出各至多 64 MiB，严格拒绝尾随字节。decode_named 对归档相对名做词法检查，不落盘。原始流无校验和，由上层验证完整性。未证明所有编码树、路径别名与内存峰值。
+纯 K 编解码原始 DEFLATE 单流，支持存储、固定、动态 Huffman 块解码以及 `encode_stored` / `encode_fixed` 编码，输入和输出各至多 64 MiB，严格拒绝尾随字节。decode_named 对归档相对名做词法检查，不落盘。原始流无校验和，由上层验证完整性。未证明所有编码树、路径别名与内存峰值。
 
 ## Architecture
 

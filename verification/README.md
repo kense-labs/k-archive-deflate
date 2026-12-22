@@ -1,19 +1,19 @@
 # 有限域契约验证
 
-- 实现提交 `fb86d6515cf4d2179b538202d10ae0a4fc683011`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
+- 实现提交 `3f685530184b28b953253b107070624e942afe18`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
 - [端到端程序](../tests/e2e.k) 通过。验证范围为纯 K 解码原始 DEFLATE 单流，支持存储、固定、动态 Huffman 块，输入和输出各至多 64 MiB，严格拒绝尾随字节。decode_named 对归档相对名做词法检查，不落盘。原始流无校验和，由上层验证完整性。未证明所有编码树、路径别名与内存峰值。
-- [独立判据及枚举](model.k) 生成 250 个观察值，期望为真的有 40 个，为假的有 210 个。
+- [独立判据及枚举](model.k) 生成 251 个观察值，期望为真的有 41 个，为假的有 210 个。
 - 输入边界为存储块长度与预算各 0–6，正常、反码错误、截断、保留类型。另用系统 zlib 按 0、1、2、6、8、9 级生成并交叉解压六个样本，覆盖长度 37–8193、尾截断 0–2 和预算差 -1–1，逐字节核对独立循环模式与失败保留。
-- 契约文件 SHA-256 为 `e9873a65209f16c68d9c12acd1420fe224b90b6c5bf27528f18c3534d64fd738`。
+- 契约文件 SHA-256 为 `83a82a9421181bc1ec998d10d89e56a84b757ce79ed93d006ff47a68ec813da9`。
 
 ## 结果
 
 ```text
-states: 499 generated, 250 distinct, 0 left on queue, depth 2
-actions (times enabled): Done=249 Evaluate=249
-VERDICT: PASS
 states: 501 generated, 251 distinct, 0 left on queue, depth 2
 actions (times enabled): Done=250 Evaluate=250
+VERDICT: PASS
+states: 503 generated, 252 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=251 Evaluate=251
 VERDICT: PASS
 ```
 
